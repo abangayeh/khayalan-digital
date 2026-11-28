@@ -973,35 +973,143 @@ group.add(pivot);
 return pivot;
 
 }
+// =========================================
+// KHAYALAN DIGITAL - HUMAN 3D SYSTEM
+// =========================================
 
-const leftLeg = createLeg(-1);
-const rightLeg = createLeg(1);
+const humanLoader = new window.GLTFLoader();
 
-// POSISI KARAKTER
-group.position.set(x, 0, z);
+const humanModels = [
+  "businessman-with-briefcase.glb",
+  "woman-with-coffee.glb",
+  "man-walking-with-phone.glb",
+  "female-presenter.glb",
+  "male-presenter.glb",
+  "businesswoman-with-tablet.glb",
+  "senior-executive.glb",
+  "woman-with-clipboard.glb",
+  "man-in-three-piece-suit.glb",
+  "man-carrying-laptop.glb"
+];
 
-group.userData.staffName = name;
+const humanBaseURL =
+  "https://vinish-models.pages.dev/business-people/";
 
-parent.add(group);
+const humanMixers = [];
 
-officeObjects.push(group);
+const humanStaffModels = {
+  Raka: 8,
+  Aditya: 9,
+  Nadia: 5,
+  Dimas: 7,
+  Rizky: 2,
+  Farhan: 0,
+  Kevin: 4,
+  Salsa: 3,
+  Maya: 1,
+  Andini: 6
+};
 
-// DAFTARKAN UNTUK ANIMASI
-animatedCharacters.push({
-group,
-head,
-leftArm,
-rightArm,
-leftLeg,
-rightLeg,
-body,
-phase: Math.random() * Math.PI * 2,
-speed: 1 + Math.random() * 0.5
-});
+function addOfficeCharacter(parent, x, z, color, name) {
+  const character = new THREE.Group();
 
-return group;
+  character.position.set(x, 0, z);
+  character.userData.staffName = name;
+
+  parent.add(character);
+  officeObjects.push(character);
+
+  const modelIndex = humanStaffModels[name] ?? 0;
+  const modelFile = humanModels[modelIndex];
+
+  humanLoader.load(
+    humanBaseURL + modelFile,
+
+    function(gltf) {
+      const model = gltf.scene;
+
+      // Ukuran manusia
+      const box = new THREE.Box3().setFromObject(model);
+      const size = box.getSize(new THREE.Vector3());
+
+      const height = size.y || 1.8;
+      const scale = 1.65 / height;
+
+      model.scale.setScalar(scale);
+
+      // Pastikan kaki menyentuh lantai
+      const finalBox = new THREE.Box3().setFromObject(model);
+      model.position.y -= finalBox.min.y;
+
+      // Bayangan
+      model.traverse(object => {
+        if (object.isMesh) {
+          object.castShadow = true;
+          object.receiveShadow = true;
+        }
+      });
+
+      character.add(model);
+
+      // Animasi manusia
+      const mixer = new THREE.AnimationMixer(model);
+
+      const idle = gltf.animations.find(
+        clip => clip.name.toLowerCase() === "idle"
+      );
+
+      const walk = gltf.animations.find(
+        clip => clip.name.toLowerCase() === "walk"
+      );
+
+      const run = gltf.animations.find(
+        clip => clip.name.toLowerCase() === "run"
+      );
+
+      const actions = {};
+
+      if (idle) {
+        actions.idle = mixer.clipAction(idle);
+        actions.idle.play();
+      }
+
+      if (walk) {
+        actions.walk = mixer.clipAction(walk);
+      }
+
+      if (run) {
+        actions.run = mixer.clipAction(run);
+      }
+
+      humanMixers.push({
+        name,
+        mixer,
+        actions,
+        current: "idle",
+        character,
+        model
+      });
+
+      console.log(
+        "Human 3D berhasil dimuat:",
+        name,
+        modelFile
+      );
+    },
+
+    undefined,
+
+    function(error) {
+      console.error(
+        "Gagal memuat karakter:",
+        name,
+        error
+      );
+    }
+  );
+
+  return character;
 }
-
 function createOfficeBuilding() {
   const floor = new THREE.Group();
 
