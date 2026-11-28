@@ -1298,7 +1298,8 @@ window.humanLastFrame = now;
 // UPDATE ANIMASI MANUSIA
 if (typeof humanMixers !== "undefined") {
 humanMixers.forEach(person => {
-person.mixer.update(delta);
+  person.mixer.update(delta);
+  updateHumanMovement(person, delta);
 });
 }
 
