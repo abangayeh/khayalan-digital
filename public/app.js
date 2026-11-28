@@ -1161,6 +1161,47 @@ function animateOffice() {
 
   officeFrame = requestAnimationFrame(animateOffice);
 
+  const time = performance.now() * 0.001;
+
+  // ANIMASI KARAKTER
+  animatedCharacters.forEach((character) => {
+    const {
+      group,
+      head,
+      leftArm,
+      rightArm,
+      leftLeg,
+      rightLeg,
+      body,
+      phase,
+      speed
+    } = character;
+
+    const motion = time * speed + phase;
+
+    // Badan bergerak naik turun
+    body.position.y = 0.48 + Math.sin(motion * 2) * 0.025;
+
+    // Kepala bergerak alami
+    head.rotation.y = Math.sin(motion * 0.8) * 0.12;
+    head.rotation.x = Math.sin(motion * 1.3) * 0.045;
+
+    // Tangan bergerak seperti sedang bekerja
+    leftArm.rotation.x = Math.sin(motion * 2) * 0.45;
+    rightArm.rotation.x = Math.cos(motion * 2) * 0.45;
+
+    leftArm.rotation.z = -0.12;
+    rightArm.rotation.z = 0.12;
+
+    // Kaki bergerak ringan
+    leftLeg.rotation.x = Math.sin(motion * 2) * 0.12;
+    rightLeg.rotation.x = Math.cos(motion * 2) * 0.12;
+
+    // Badan sedikit bergoyang
+    group.rotation.y = Math.sin(motion * 0.7) * 0.035;
+  });
+
+  // KAMERA
   camera.position.x =
     Math.sin(officeControls.rotationY) *
     19 *
@@ -1178,7 +1219,6 @@ function animateOffice() {
 
   renderer.render(scene, camera);
 }
-
 function resizeOffice() {
   const container = $("#office3d");
 
