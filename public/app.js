@@ -933,63 +933,7 @@ function updateHumanMovement(person, delta) {
     person.nextMove = now + 4000 + Math.random() * 7000;
   }
 }
-function createArm(side) {
-const pivot = new THREE.Group();
 
-pivot.position.set(side * 0.2, 0.65, 0);
-
-const arm = new THREE.Mesh(
-  new THREE.CylinderGeometry(0.055, 0.065, 0.34, 12),
-  bodyMaterial
-);
-
-arm.position.y = -0.16;
-pivot.add(arm);
-
-const hand = new THREE.Mesh(
-  new THREE.SphereGeometry(0.065, 12, 10),
-  skinMaterial
-);
-
-hand.position.y = -0.34;
-pivot.add(hand);
-
-group.add(pivot);
-
-return pivot;
-
-}
-
-const leftArm = createArm(-1);
-const rightArm = createArm(1);
-
-// KAKI
-function createLeg(side) {
-const pivot = new THREE.Group();
-
-pivot.position.set(side * 0.09, 0.27, 0);
-
-const leg = new THREE.Mesh(
-  new THREE.CylinderGeometry(0.065, 0.07, 0.3, 12),
-  darkMaterial
-);
-
-leg.position.y = -0.13;
-pivot.add(leg);
-
-const shoe = new THREE.Mesh(
-  new THREE.BoxGeometry(0.13, 0.08, 0.19),
-  darkMaterial
-);
-
-shoe.position.set(0, -0.28, 0.035);
-pivot.add(shoe);
-
-group.add(pivot);
-
-return pivot;
-
-}
 // =========================================
 // KHAYALAN DIGITAL - HUMAN 3D SYSTEM
 // =========================================
