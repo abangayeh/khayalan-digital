@@ -859,63 +859,6 @@ function addBox(parent, width, height, depth, color, x, y, z) {
   return mesh;
 }
 
-function addOfficeCharacter(parent, x, z, color, name) {
-const group = new THREE.Group();
-
-const skinMaterial = new THREE.MeshStandardMaterial({
-color: 0xffd1b0,
-roughness: 0.8
-});
-
-const bodyMaterial = new THREE.MeshStandardMaterial({
-color: color,
-roughness: 0.7
-});
-
-const darkMaterial = new THREE.MeshStandardMaterial({
-color: 0x26344d,
-roughness: 0.8
-});
-
-// BADAN
-const body = new THREE.Mesh(
-new THREE.CylinderGeometry(0.16, 0.22, 0.45, 16),
-bodyMaterial
-);
-
-body.position.y = 0.48;
-group.add(body);
-
-// KEPALA
-const head = new THREE.Group();
-
-const headMesh = new THREE.Mesh(
-new THREE.SphereGeometry(0.19, 20, 16),
-skinMaterial
-);
-
-headMesh.position.y = 0.85;
-head.add(headMesh);
-
-// MATA
-const eyeMaterial = new THREE.MeshStandardMaterial({
-color: 0x26344d
-});
-
-[-0.065, 0.065].forEach(px => {
-const eye = new THREE.Mesh(
-new THREE.SphereGeometry(0.018, 8, 8),
-eyeMaterial
-);
-
-eye.position.set(px, 0.87, 0.17);
-head.add(eye);
-
-});
-
-group.add(head);
-
-// TANGAN
 function updateHumanMovement(person, delta) {
   const now = performance.now();
 
