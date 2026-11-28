@@ -5,4 +5,7 @@ compatibility_date = "2026-11-28"
 [assets]
 directory = "./public"
 binding = "ASSETS"
-run_worker_first = true
+
+[vars]
+APP_NAME = "Khayalan Digital"
+AI_MONTHLY_BUDGET_IDR = "100000"
