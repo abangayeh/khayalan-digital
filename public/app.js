@@ -1271,61 +1271,48 @@ function animateOffice() {
 
   const time = performance.now() * 0.001;
 
-  // ANIMASI KARAKTER
-  animatedCharacters.forEach((character) => {
-    const {
-      group,
-      head,
-      leftArm,
-      rightArm,
-      leftLeg,
-      rightLeg,
-      body,
-      phase,
-      speed
-    } = character;
+function animateOffice() {
+if (!renderer || !scene || !camera) return;
 
-    const motion = time * speed + phase;
+officeFrame = requestAnimationFrame(animateOffice);
 
-    // Badan bergerak naik turun
-    body.position.y = 0.48 + Math.sin(motion * 2) * 0.025;
+const now = performance.now();
 
-    // Kepala bergerak alami
-    head.rotation.y = Math.sin(motion * 0.8) * 0.12;
-    head.rotation.x = Math.sin(motion * 1.3) * 0.045;
+if (!window.humanLastFrame) {
+window.humanLastFrame = now;
+}
 
-    // Tangan bergerak seperti sedang bekerja
-    leftArm.rotation.x = Math.sin(motion * 2) * 0.45;
-    rightArm.rotation.x = Math.cos(motion * 2) * 0.45;
+const delta = Math.min(
+(now - window.humanLastFrame) / 1000,
+0.05
+);
 
-    leftArm.rotation.z = -0.12;
-    rightArm.rotation.z = 0.12;
+window.humanLastFrame = now;
 
-    // Kaki bergerak ringan
-    leftLeg.rotation.x = Math.sin(motion * 2) * 0.12;
-    rightLeg.rotation.x = Math.cos(motion * 2) * 0.12;
+// UPDATE ANIMASI MANUSIA
+if (typeof humanMixers !== "undefined") {
+humanMixers.forEach(person => {
+person.mixer.update(delta);
+});
+}
 
-    // Badan sedikit bergoyang
-    group.rotation.y = Math.sin(motion * 0.7) * 0.035;
-  });
+// KAMERA VIRTUAL OFFICE
+camera.position.x =
+Math.sin(officeControls.rotationY) *
+19 *
+officeControls.zoom;
 
-  // KAMERA
-  camera.position.x =
-    Math.sin(officeControls.rotationY) *
-    19 *
-    officeControls.zoom;
+camera.position.z =
+Math.cos(officeControls.rotationY) *
+19 *
+officeControls.zoom;
 
-  camera.position.z =
-    Math.cos(officeControls.rotationY) *
-    19 *
-    officeControls.zoom;
+camera.position.y =
+11 + officeControls.rotationX * 4;
 
-  camera.position.y =
-    11 + officeControls.rotationX * 4;
+camera.lookAt(0, 0, 0);
 
-  camera.lookAt(0, 0, 0);
-
-  renderer.render(scene, camera);
+renderer.render(scene, camera);
 }
 function resizeOffice() {
   const container = $("#office3d");
