@@ -916,6 +916,77 @@ head.add(eye);
 group.add(head);
 
 // TANGAN
+function updateHumanMovement(person, delta) {
+  const now = performance.now();
+
+  // Mulai berjalan setelah jeda
+  if (!person.target && now >= person.nextMove) {
+    const offsetX = (Math.random() - 0.5) * 2.5;
+    const offsetZ = (Math.random() - 0.5) * 2.5;
+
+    person.target = new THREE.Vector3(
+      person.home.x + offsetX,
+      0,
+      person.home.z + offsetZ
+    );
+
+    const walk = person.actions.walk;
+
+    if (walk && person.current !== "walk") {
+      walk.reset();
+      walk.play();
+
+      const idle = person.actions[person.current];
+
+      if (idle) {
+        idle.crossFadeTo(walk, 0.35, false);
+      }
+
+      person.current = "walk";
+    }
+  }
+
+  if (!person.target) return;
+
+  const direction = new THREE.Vector3()
+    .subVectors(person.target, person.character.position);
+
+  const distance = direction.length();
+
+  if (distance > 0.08) {
+    direction.normalize();
+
+    person.character.position.addScaledVector(
+      direction,
+      person.speed * delta
+    );
+
+    person.character.rotation.y = Math.atan2(
+      direction.x,
+      direction.z
+    );
+  } else {
+    person.character.position.copy(person.target);
+    person.target = null;
+
+    const idle = person.actions.idle;
+
+    if (idle && person.current !== "idle") {
+      idle.reset();
+      idle.play();
+
+      const walk = person.actions[person.current];
+
+      if (walk) {
+        walk.crossFadeTo(idle, 0.35, false);
+      }
+
+      person.current = "idle";
+    }
+
+    person.nextMove = now + 4000 + Math.random() * 7000;
+  }
+}
 function createArm(side) {
 const pivot = new THREE.Group();
 
