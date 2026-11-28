@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101b31">
+  <title>Khayalan Digital — Virtual Office</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">K<span>✦</span></div>
+      <div><b>Khayalan</b><small>DIGITAL STUDIO</small></div>
+    </div>
+    <div class="workspace-label">WORKSPACE</div>
+    <nav class="nav">
+      <button class="nav-item active" data-page="overview"><i>▦</i> Ringkasan</button>
+      <button class="nav-item" data-page="office"><i>◈</i> Virtual Office <span class="live-dot"></span></button>
+      <button class="nav-item" data-page="projects"><i>▤</i> Proyek</button>
+      <button class="nav-item" data-page="plans"><i>☷</i> Rencana Kerja</button>
+      <button class="nav-item" data-page="innovation"><i>✳</i> Innovation Lab</button>
+      <button class="nav-item" data-page="team"><i>♙</i> Tim AI</button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="budget-card">
+        <div class="budget-head"><span>Anggaran AI</span><b>Rp100.000</b></div>
+        <div class="budget-track"><span></span></div>
+        <small>Penggunaan tercatat akan ditampilkan setelah integrasi metering.</small>
+      </div>
+      <div class="profile">
+        <div class="avatar ceo">CEO</div>
+        <div><b>CEO Workspace</b><small>Administrator</small></div>
+        <span class="profile-menu">•••</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="crumb">Khayalan Digital <span>/</span> <b id="crumb-title">Ringkasan</b></div>
+      <div class="top-actions">
+        <span class="status"><i></i> Sistem siap</span>
+        <button class="icon-btn" id="theme-toggle" aria-label="Ganti tema">☼</button>
+        <button class="help-btn">Pusat Bantuan</button>
+      </div>
+    </header>
+
+    <section class="page active" id="page-overview">
+      <div class="welcome-row">
+        <div>
+          <div class="eyebrow">KHAYALAN GRUP · DIGITAL BUSINESS</div>
+          <h1>Selamat datang, CEO 👋</h1>
+          <p>Semua aktivitas Khayalan Digital dalam satu pusat kendali.</p>
+        </div>
+        <button class="primary-btn" data-go="projects">＋ Buat proyek</button>
+      </div>
+      <div class="stats-grid">
+        <article class="stat-card"><div class="stat-icon purple">▤</div><span>Proyek aktif</span><strong id="stat-projects">0</strong><small class="muted">Proyek dalam pengerjaan</small></article>
+        <article class="stat-card"><div class="stat-icon blue">♙</div><span>Staf AI</span><strong>10</strong><small class="positive">Tim virtual tersedia</small></article>
+        <article class="stat-card"><div class="stat-icon amber">✳</div><span>Ide inovasi</span><strong id="stat-ideas">0</strong><small class="muted">Menunggu evaluasi</small></article>
+        <article class="stat-card"><div class="stat-icon green">✓</div><span>Persetujuan</span><strong id="stat-approvals">0</strong><small class="muted">Menunggu keputusan CEO</small></article>
+      </div>
+      <div class="overview-grid">
+        <section class="panel office-preview">
+          <div class="panel-heading">
+            <div><h2>Virtual Office</h2><p>Ruang kerja digital Khayalan Digital</p></div>
+            <button class="text-btn" data-go="office">Buka kantor ↗</button>
+          </div>
+          <div class="mini-office" id="mini-office">
+            <div class="office-glow"></div>
+            <div class="mini-building">
+              <div class="mini-window w1"></div>
+              <div class="mini-window w2"></div>
+              <div class="mini-window w3"></div>
+              <div class="mini-desk"></div>
+              <div class="mini-person p1">R</div>
+              <div class="mini-person p2">M</div>
+              <div class="mini-person p3">D</div>
+            </div>
+            <div class="office-caption"><b>KHAYALAN DIGITAL HQ</b><span>10 staf · 8 divisi</span></div>
+          </div>
+        </section>
+        <section class="panel activity-panel">
+          <div class="panel-heading">
+            <div><h2>Aktivitas terbaru</h2><p>Catatan aktivitas workspace</p></div>
+            <span class="tiny-badge">LIVE UI</span>
+          </div>
+          <div id="activity-list" class="activity-list">
+            <div class="empty-state">Belum ada aktivitas. Mulai dengan membuat proyek atau berbicara dengan AI utama.</div>
+          </div>
+        </section>
+      </div>
+      <section class="panel quick-panel">
+        <div class="panel-heading">
+          <div><h2>Asisten utama</h2><p>Sampaikan kebutuhan atau diskusikan ide proyek.</p></div>
+          <span class="online-label"><i></i> Raka · Chief of Staff</span>
+        </div>
+        <div class="quick-chat">
+          <div class="assistant-avatar">R</div>
+          <input id="quick-prompt" placeholder="Contoh: Bantu rencanakan website company profile untuk klien baru...">
+          <button class="primary-btn" id="quick-send">Kirim</button>
+        </div>
+        <div class="quick-hint">Raka akan membantu menyusun rencana. Persetujuan CEO diperlukan sebelum pekerjaan dimulai.</div>
+      </section>
+    </section>
+
+    <section class="page" id="page-office">
+      <div class="page-title-row">
+        <div><div class="eyebrow">HEADQUARTERS · 3D INTERACTIVE</div><h1>Virtual Office</h1><p>Jelajahi kantor dan pilih staf AI untuk berinteraksi.</p></div>
+        <div class="view-controls"><button id="view-reset">Reset kamera</button><button id="zoom-in">＋</button><button id="zoom-out">－</button></div>
+      </div>
+      <div class="office-layout">
+        <div class="office-canvas-wrap">
+          <div id="office3d"></div>
+          <div class="canvas-label"><i></i> KHAYALAN DIGITAL · HQ</div>
+          <div class="canvas-tip">Geser untuk memutar · Scroll untuk zoom · Klik staf untuk memilih</div>
+          <div id="three-fallback" class="three-fallback" hidden>3D tidak dapat dimuat. Periksa koneksi internet dan dukungan WebGL.</div>
+        </div>
+        <aside class="room-list">
+          <h3>Area kantor</h3>
+          <p>Pilih ruangan untuk melihat tim.</p>
+          <div id="room-buttons"></div>
+          <div class="selected-room" id="selected-room"><span class="room-symbol">✦</span><b>CEO Office</b><small>Pusat kendali perusahaan</small></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="page" id="page-projects">
+      <div class="page-title-row">
+        <div><div class="eyebrow">DELIVERY MANAGEMENT</div><h1>Proyek</h1><p>Kelola pesanan klien dan produk digital internal.</p></div>
+        <button class="primary-btn" id="new-project">＋ Proyek baru</button>
+      </div>
+      <div class="filter-row">
+        <button class="filter-chip active">Semua proyek</button>
+        <button class="filter-chip">Klien</button>
+        <button class="filter-chip">Produk internal</button>
+      </div>
+      <div id="project-list" class="project-grid"><div class="empty-card">Belum ada proyek. Buat proyek pertama Khayalan Digital.</div></div>
+    </section>
+
+    <section class="page" id="page-plans">
+      <div class="page-title-row">
+        <div><div class="eyebrow">CEO APPROVAL CENTER</div><h1>Rencana Kerja</h1><p>Tinjau rencana sebelum staf AI mulai mengerjakan.</p></div>
+      </div>
+      <div id="plan-list" class="stack-list"><div class="empty-card">Belum ada rencana yang menunggu persetujuan.</div></div>
+    </section>
+
+    <section class="page" id="page-innovation">
+      <div class="page-title-row">
+        <div><div class="eyebrow">RESEARCH · IDEATION · PROTOTYPE</div><h1>Innovation Lab</h1><p>Ruang eksperimen terpisah untuk ide dan prototipe baru.</p></div>
+        <button class="primary-btn" id="new-idea">＋ Catat ide</button>
+      </div>
+      <div class="innovation-banner">
+        <div class="innovation-orb">✳</div>
+        <div><b>Berpikir lebih jauh. Menciptakan hal baru.</b><p>Tim kreatif dapat mengusulkan ide dan membuat prototipe di ruang terpisah. Integrasi ke produk utama tetap menunggu persetujuan CEO.</p></div>
+      </div>
+      <div id="idea-list" class="idea-grid"><div class="empty-card">Belum ada ide. Tim kreatif siap menerima arah eksplorasi.</div></div>
+    </section>
+
+    <section class="page" id="page-team">
+      <div class="page-title-row">
+        <div><div class="eyebrow">PEOPLE & AGENTS</div><h1>Tim AI</h1><p>Kenali staf virtual, karakter, dan spesialisasi masing-masing.</p></div>
+      </div>
+      <div id="team-grid" class="team-grid"></div>
+    </section>
+  </main>
+</div>
+
+<div class="chat-dock" id="chat-dock">
+  <div class="chat-head">
+    <div class="assistant-avatar">R</div>
+    <div><b>Raka</b><small>Chief of Staff · AI utama</small></div>
+    <span class="online-label"><i></i> Siap</span>
+    <button id="chat-close" aria-label="Tutup">×</button>
+  </div>
+  <div class="chat-messages" id="chat-messages">
+    <div class="message assistant">Halo, CEO! Gue Raka, Chief of Staff Khayalan Digital. Ceritakan kebutuhan atau ide yang ingin kita bahas. Gue akan bantu menyusun rencana terlebih dahulu. 👋</div>
+  </div>
+  <div class="chat-compose">
+    <textarea id="chat-input" rows="1" placeholder="Tulis pesan ke Raka..."></textarea>
+    <button id="chat-send">➤</button>
+  </div>
+  <div class="chat-foot">AI dapat membuat rencana. Eksekusi file dan penerbitan memerlukan sistem izin terpisah.</div>
+</div>
+
+<dialog id="project-dialog" class="modal">
+  <form method="dialog" id="project-form">
+    <div class="modal-head"><div><div class="eyebrow">PROJECT SETUP</div><h2>Buat proyek baru</h2></div><button class="close-modal" value="cancel">×</button></div>
+    <label>Nama proyek<input name="name" required placeholder="Contoh: Website Company Profile"></label>
+    <label>Jenis proyek<select name="type"><option>Website</option><option>Aplikasi Web</option><option>Aplikasi Android/iOS</option><option>Produk Internal</option></select></label>
+    <label>Sumber proyek<select name="source"><option>Klien</option><option>Produk internal</option></select></label>
+    <label>Deskripsi kebutuhan<textarea name="description" rows="3" placeholder="Jelaskan tujuan dan kebutuhan proyek..."></textarea></label>
+    <div class="modal-actions"><button class="secondary-btn" value="cancel">Batal</button><button class="primary-btn" id="project-create" value="default">Buat proyek</button></div>
+  </form>
+</dialog>
+
+<dialog id="idea-dialog" class="modal">
+  <form method="dialog" id="idea-form">
+    <div class="modal-head"><div><div class="eyebrow">INNOVATION LAB</div><h2>Catat ide baru</h2></div><button class="close-modal" value="cancel">×</button></div>
+    <label>Judul ide<input name="title" required placeholder="Nama ide inovasi"></label>
+    <label>Deskripsi<textarea name="description" rows="4" placeholder="Jelaskan ide dan manfaatnya..."></textarea></label>
+    <div class="modal-actions"><button class="secondary-btn" value="cancel">Batal</button><button class="primary-btn" value="default">Simpan ide</button></div>
+  </form>
+</dialog>
+
+<script src="/app.js"></script>
+</body>
+</html>
