@@ -825,6 +825,7 @@ let camera;
 let renderer;
 let officeInitialized = false;
 let officeObjects = [];
+let animatedCharacters = [];
 let raycaster;
 let pointer;
 let officeFrame;
