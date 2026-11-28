@@ -1236,51 +1236,40 @@ function animateOffice() {
 
   officeFrame = requestAnimationFrame(animateOffice);
 
-  const time = performance.now() * 0.001;
+  const now = performance.now();
 
-function animateOffice() {
-if (!renderer || !scene || !camera) return;
+  if (!window.humanLastFrame) {
+    window.humanLastFrame = now;
+  }
 
-officeFrame = requestAnimationFrame(animateOffice);
+  const delta = Math.min(
+    (now - window.humanLastFrame) / 1000,
+    0.05
+  );
 
-const now = performance.now();
+  window.humanLastFrame = now;
 
-if (!window.humanLastFrame) {
-window.humanLastFrame = now;
-}
+  humanMixers.forEach(person => {
+    person.mixer.update(delta);
+    updateHumanMovement(person, delta);
+  });
 
-const delta = Math.min(
-(now - window.humanLastFrame) / 1000,
-0.05
-);
+  camera.position.x =
+    Math.sin(officeControls.rotationY) *
+    19 *
+    officeControls.zoom;
 
-window.humanLastFrame = now;
+  camera.position.z =
+    Math.cos(officeControls.rotationY) *
+    19 *
+    officeControls.zoom;
 
-// UPDATE ANIMASI MANUSIA
-if (typeof humanMixers !== "undefined") {
-humanMixers.forEach(person => {
-  person.mixer.update(delta);
-  updateHumanMovement(person, delta);
-});
-}
+  camera.position.y =
+    11 + officeControls.rotationX * 4;
 
-// KAMERA VIRTUAL OFFICE
-camera.position.x =
-Math.sin(officeControls.rotationY) *
-19 *
-officeControls.zoom;
+  camera.lookAt(0, 0, 0);
 
-camera.position.z =
-Math.cos(officeControls.rotationY) *
-19 *
-officeControls.zoom;
-
-camera.position.y =
-11 + officeControls.rotationX * 4;
-
-camera.lookAt(0, 0, 0);
-
-renderer.render(scene, camera);
+  renderer.render(scene, camera);
 }
 function resizeOffice() {
   const container = $("#office3d");
