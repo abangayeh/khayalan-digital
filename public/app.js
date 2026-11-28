@@ -1082,13 +1082,19 @@ function addOfficeCharacter(parent, x, z, color, name) {
       }
 
       humanMixers.push({
-        name,
-        mixer,
-        actions,
-        current: "idle",
-        character,
-        model
-      });
+  name,
+  mixer,
+  actions,
+  current: "idle",
+  character,
+  model,
+
+  home: character.position.clone(),
+  target: null,
+
+  speed: 0.65 + Math.random() * 0.25,
+  nextMove: performance.now() + 3000 + Math.random() * 5000
+});
 
       console.log(
         "Human 3D berhasil dimuat:",
