@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#101b31">
   <meta name="description" content="Khayalan Digital — AI-Powered Software Development Company">
   <title>Khayalan Digital — Virtual Office</title>  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">  <link rel="stylesheet" href="/styles.css">  <!-- Three.js: CDN yang sudah berhasil diuji -->  <script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script></head><body>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">  <link rel="stylesheet" href="/styles.css">  <!-- Three.js: CDN yang sudah berhasil diuji -->  </head><body>
   <div class="app-shell"><!-- SIDEBAR -->
 <aside class="sidebar">
 
@@ -578,5 +578,20 @@
 
 </form>
 
-  </dialog>  <!-- APPLICATION SCRIPT -->  <script src="/app.js"></script></body>
+  </dialog>  <!-- APPLICATION SCRIPT -->  <script type="module">
+  import * as THREE from "https://esm.sh/three@0.152.2";
+
+  import {
+    GLTFLoader
+  } from "https://esm.sh/three@0.152.2/examples/jsm/loaders/GLTFLoader.js";
+
+  window.THREE = THREE;
+  window.GLTFLoader = GLTFLoader;
+
+  const app = document.createElement("script");
+  app.src = "/app.js";
+
+  document.body.appendChild(app);
+</script>
+</body>
 </html>
