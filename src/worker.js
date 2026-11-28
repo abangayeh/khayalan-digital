@@ -1,114 +1,151 @@
-const json = (data, status = 200) => {
-  return new Response(JSON.stringify(data), {
+const json = (data, status = 200) =>
+  new Response(JSON.stringify(data), {
     status,
     headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store"
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store",
+      "x-content-type-options": "nosniff"
     }
   });
-};
+
+function corsHeaders(request) {
+  const origin = request.headers.get("Origin") || "";
+  return {
+    "access-control-allow-origin": origin || "*",
+    "access-control-allow-methods": "GET, POST, OPTIONS",
+    "access-control-allow-headers": "content-type",
+    "vary": "Origin"
+  };
+}
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // API: pemeriksaan kondisi server
-    if (url.pathname === "/api/health") {
-      return json({
-        success: true,
-        app: "Khayalan Digital",
-        version: "2.0.0",
-        aiConfigured: Boolean(
-          env.AI_API_KEY &&
-          env.AI_PROVIDER_URL &&
-          env.AI_MODEL
-        )
+    if (request.method === "OPTIONS" && url.pathname.startsWith("/api/")) {
+      return new Response(null, {
+        status: 204,
+        headers: corsHeaders(request)
       });
     }
 
-    // API: komunikasi dengan AI
-    if (
-      url.pathname === "/api/ai/chat" &&
-      request.method === "POST"
-    ) {
-      if (
-        !env.AI_API_KEY ||
-        !env.AI_PROVIDER_URL ||
-        !env.AI_MODEL
-      ) {
+    if (url.pathname === "/api/health") {
+      return json({
+        ok: true,
+        app: env.APP_NAME || "Khayalan Digital",
+        aiConfigured: Boolean(
+          env.AI_API_KEY &&
+          env.AI_MODEL &&
+          env.AI_PROVIDER_URL
+        ),
+        budgetIdr: Number(env.AI_MONTHLY_BUDGET_IDR || 100000)
+      });
+    }
+
+    if (url.pathname === "/api/ai/chat" && request.method === "POST") {
+      if (!env.AI_API_KEY || !env.AI_MODEL || !env.AI_PROVIDER_URL) {
         return json({
-          success: false,
-          error: "AI belum dikonfigurasi. API key, provider URL, dan model perlu diatur."
+          error: "AI belum dikonfigurasi.",
+          detail: "Atur AI_PROVIDER_URL, AI_MODEL, dan AI_API_KEY sebagai Cloudflare Worker secrets/vars."
         }, 503);
       }
 
+      let body;
+
       try {
-        const body = await request.json();
+        body = await request.json();
+      } catch {
+        return json({
+          error: "Format permintaan tidak valid."
+        }, 400);
+      }
 
-        const messages = Array.isArray(body.messages)
-          ? body.messages
-          : [
-              {
-                role: "user",
-                content: body.message || ""
-              }
-            ];
+      const messages = Array.isArray(body.messages)
+        ? body.messages.slice(-20)
+        : [];
 
-        if (!messages.length) {
-          return json({
-            success: false,
-            error: "Pesan tidak boleh kosong."
-          }, 400);
-        }
+      if (!messages.length) {
+        return json({
+          error: "Pesan belum diisi."
+        }, 400);
+      }
 
-        const response = await fetch(env.AI_PROVIDER_URL, {
+      const safeMessages = messages.map(m => ({
+        role: ["system", "user", "assistant"].includes(m.role)
+          ? m.role
+          : "user",
+        content: String(m.content || "").slice(0, 12000)
+      }));
+
+      const system = {
+        role: "system",
+        content: "Anda adalah asisten utama Khayalan Digital, perusahaan pengembang website dan aplikasi. Berkomunikasilah dalam Bahasa Indonesia. Bantu menyusun rencana, analisis kebutuhan, dan langkah kerja. Jangan mengaku telah mengubah file, menjalankan tes, menghubungkan layanan, atau menerbitkan aplikasi jika tindakan itu belum benar-benar dilakukan melalui alat yang tersedia. Untuk perubahan proyek, buat rencana terlebih dahulu dan tunggu persetujuan CEO."
+      };
+
+      try {
+        const upstream = await fetch(env.AI_PROVIDER_URL, {
           method: "POST",
           headers: {
-            "Authorization": `Bearer ${env.AI_API_KEY}`,
-            "Content-Type": "application/json"
+            "authorization": `Bearer ${env.AI_API_KEY}`,
+            "content-type": "application/json"
           },
           body: JSON.stringify({
             model: env.AI_MODEL,
-            messages
+            messages: [system, ...safeMessages],
+            temperature: 0.6
           })
         });
 
-        const result = await response.json();
+        const data = await upstream.json().catch(() => ({}));
 
-        if (!response.ok) {
+        if (!upstream.ok) {
           return json({
-            success: false,
-            error: result.error?.message ||
-              "Provider AI mengalami masalah."
-          }, response.status);
+            error: "Penyedia AI mengembalikan kesalahan.",
+            providerStatus: upstream.status,
+            detail: data.error?.message ||
+              data.message ||
+              "Periksa konfigurasi penyedia AI."
+          }, 502);
         }
 
-        const reply =
-          result.choices?.[0]?.message?.content ||
-          "AI belum memberikan jawaban.";
+        const answer =
+          data.choices?.[0]?.message?.content ||
+          data.output_text ||
+          data.content?.[0]?.text ||
+          "AI tidak mengembalikan teks jawaban.";
 
         return json({
-          success: true,
-          reply,
-          usage: result.usage || null
+          ok: true,
+          answer,
+          usage: data.usage || null
         });
 
       } catch (error) {
         return json({
-          success: false,
-          error: "Gagal menghubungi layanan AI.",
+          error: "Tidak dapat menghubungi penyedia AI.",
           detail: error.message
-        }, 500);
+        }, 502);
       }
     }
 
-    // Halaman website dan file statis
-    if (env.ASSETS) {
-      return env.ASSETS.fetch(request);
+    if (url.pathname.startsWith("/api/")) {
+      return json({
+        error: "Endpoint API tidak ditemukan."
+      }, 404);
     }
 
-    return new Response("Khayalan Digital server is running.", {
-      status: 200
+    const response = await env.ASSETS.fetch(request);
+    const headers = new Headers(response.headers);
+
+    headers.set("x-content-type-options", "nosniff");
+    headers.set(
+      "referrer-policy",
+      "strict-origin-when-cross-origin"
+    );
+
+    return new Response(response.body, {
+      status: response.status,
+      headers
     });
   }
 };
