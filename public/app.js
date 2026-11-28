@@ -864,7 +864,6 @@ function addBox(parent, width, height, depth, color, x, y, z) {
 function updateHumanMovement(person, delta) {
   const now = performance.now();
 
-  // Mulai berjalan setelah jeda
   if (!person.target && now >= person.nextMove) {
     const offsetX = (Math.random() - 0.5) * 2.5;
     const offsetZ = (Math.random() - 0.5) * 2.5;
@@ -893,8 +892,10 @@ function updateHumanMovement(person, delta) {
 
   if (!person.target) return;
 
-  const direction = new THREE.Vector3()
-    .subVectors(person.target, person.character.position);
+  const direction = new THREE.Vector3().subVectors(
+    person.target,
+    person.character.position
+  );
 
   const distance = direction.length();
 
