@@ -1,5 +1,7 @@
 "use strict";
 
+console.log("KHAYALAN APP BERHASIL DIMUAT");
+
 /* =========================================
    KHAYALAN DIGITAL
    Main Application
