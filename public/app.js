@@ -860,33 +860,146 @@ function addBox(parent, width, height, depth, color, x, y, z) {
 }
 
 function addOfficeCharacter(parent, x, z, color, name) {
-  const group = new THREE.Group();
+const group = new THREE.Group();
 
-  const body = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.16, 0.22, 0.45, 12),
-    new THREE.MeshStandardMaterial({ color })
-  );
+const skinMaterial = new THREE.MeshStandardMaterial({
+color: 0xffd1b0,
+roughness: 0.8
+});
 
-  body.position.y = 0.43;
+const bodyMaterial = new THREE.MeshStandardMaterial({
+color: color,
+roughness: 0.7
+});
 
-  group.add(body);
+const darkMaterial = new THREE.MeshStandardMaterial({
+color: 0x26344d,
+roughness: 0.8
+});
 
-  const head = new THREE.Mesh(
-    new THREE.SphereGeometry(0.19, 16, 12),
-    new THREE.MeshStandardMaterial({ color: 0xffd1b0 })
-  );
+// BADAN
+const body = new THREE.Mesh(
+new THREE.CylinderGeometry(0.16, 0.22, 0.45, 16),
+bodyMaterial
+);
 
-  head.position.y = 0.78;
+body.position.y = 0.48;
+group.add(body);
 
-  group.add(head);
+// KEPALA
+const head = new THREE.Group();
 
-  group.position.set(x, 0, z);
+const headMesh = new THREE.Mesh(
+new THREE.SphereGeometry(0.19, 20, 16),
+skinMaterial
+);
 
-  group.userData.staffName = name;
+headMesh.position.y = 0.85;
+head.add(headMesh);
 
-  parent.add(group);
+// MATA
+const eyeMaterial = new THREE.MeshStandardMaterial({
+color: 0x26344d
+});
 
-  officeObjects.push(group);
+[-0.065, 0.065].forEach(px => {
+const eye = new THREE.Mesh(
+new THREE.SphereGeometry(0.018, 8, 8),
+eyeMaterial
+);
+
+eye.position.set(px, 0.87, 0.17);
+head.add(eye);
+
+});
+
+group.add(head);
+
+// TANGAN
+function createArm(side) {
+const pivot = new THREE.Group();
+
+pivot.position.set(side * 0.2, 0.65, 0);
+
+const arm = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.055, 0.065, 0.34, 12),
+  bodyMaterial
+);
+
+arm.position.y = -0.16;
+pivot.add(arm);
+
+const hand = new THREE.Mesh(
+  new THREE.SphereGeometry(0.065, 12, 10),
+  skinMaterial
+);
+
+hand.position.y = -0.34;
+pivot.add(hand);
+
+group.add(pivot);
+
+return pivot;
+
+}
+
+const leftArm = createArm(-1);
+const rightArm = createArm(1);
+
+// KAKI
+function createLeg(side) {
+const pivot = new THREE.Group();
+
+pivot.position.set(side * 0.09, 0.27, 0);
+
+const leg = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.065, 0.07, 0.3, 12),
+  darkMaterial
+);
+
+leg.position.y = -0.13;
+pivot.add(leg);
+
+const shoe = new THREE.Mesh(
+  new THREE.BoxGeometry(0.13, 0.08, 0.19),
+  darkMaterial
+);
+
+shoe.position.set(0, -0.28, 0.035);
+pivot.add(shoe);
+
+group.add(pivot);
+
+return pivot;
+
+}
+
+const leftLeg = createLeg(-1);
+const rightLeg = createLeg(1);
+
+// POSISI KARAKTER
+group.position.set(x, 0, z);
+
+group.userData.staffName = name;
+
+parent.add(group);
+
+officeObjects.push(group);
+
+// DAFTARKAN UNTUK ANIMASI
+animatedCharacters.push({
+group,
+head,
+leftArm,
+rightArm,
+leftLeg,
+rightLeg,
+body,
+phase: Math.random() * Math.PI * 2,
+speed: 1 + Math.random() * 0.5
+});
+
+return group;
 }
 
 function createOfficeBuilding() {
