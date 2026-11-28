@@ -939,7 +939,8 @@ function updateHumanMovement(person, delta) {
 // =========================================
 
 const humanLoader = new window.GLTFLoader();
-
+console.log("GLTFLoader tersedia:", !!window.GLTFLoader);
+console.log("HumanLoader berhasil dibuat:", !!humanLoader);
 const humanModels = [
   "businessman-with-briefcase.glb",
   "woman-with-coffee.glb",
