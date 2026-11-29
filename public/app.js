@@ -938,21 +938,20 @@ function updateHumanMovement(person, delta) {
 // KHAYALAN DIGITAL - HUMAN 3D SYSTEM
 // =========================================
 
-alert("GLTFLoader: " + typeof window.GLTFLoader);
 const humanLoader = new window.GLTFLoader();
 console.log("GLTFLoader tersedia:", !!window.GLTFLoader);
 console.log("HumanLoader berhasil dibuat:", !!humanLoader);
 const humanModels = [
   "businessman-with-briefcase.glb",
-  "woman-with-coffee.glb",
-  "man-walking-with-phone.glb",
-  "female-presenter.glb",
-  "male-presenter.glb",
-  "businesswoman-with-tablet.glb",
-  "senior-executive.glb",
-  "woman-with-clipboard.glb",
-  "man-in-three-piece-suit.glb",
-  "man-carrying-laptop.glb"
+  "businessman-with-briefcase.glb",
+  "businessman-with-briefcase.glb",
+  "businessman-with-briefcase.glb",
+  "businessman-with-briefcase.glb",
+  "businessman-with-briefcase.glb",
+  "businessman-with-briefcase.glb",
+  "businessman-with-briefcase.glb",
+  "businessman-with-briefcase.glb",
+  "businessman-with-briefcase.glb"
 ];
 
 const humanBaseURL =
