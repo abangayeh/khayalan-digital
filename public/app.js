@@ -938,6 +938,7 @@ function updateHumanMovement(person, delta) {
 // KHAYALAN DIGITAL - HUMAN 3D SYSTEM
 // =========================================
 
+alert("GLTFLoader: " + typeof window.GLTFLoader);
 const humanLoader = new window.GLTFLoader();
 console.log("GLTFLoader tersedia:", !!window.GLTFLoader);
 console.log("HumanLoader berhasil dibuat:", !!humanLoader);
